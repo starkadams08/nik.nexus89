@@ -1,0 +1,117 @@
+/* ==========================================
+   1. GLOBAL PAGE LAYOUT & ACCENT ENGINE
+   ========================================== */
+body {
+    background: #020617; /* High contrast deep slate black background */
+    background-image: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #f8fafc;
+}
+
+/* ==========================================
+   2. GLASS CONTAINER STRUCTURING
+   ========================================== */
+.login-container {
+    background: rgba(30, 41, 59, 0.45); /* Sleek translucent panel */
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 40px;
+    border-radius: 24px;
+    width: 380px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.login-container h1 {
+    color: #00ff88;
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2rem;
+    font-weight: 700;
+    text-shadow: 0 0 15px rgba(0, 255, 136, 0.25);
+}
+
+/* ==========================================
+   3. FORM LABELS & FIELD INPUTS
+   ========================================== */
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+input {
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 20px; /* Replaces messy nested break tags */
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    color: white;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+input:focus {
+    outline: none;
+    border-color: #00ff88;
+    background: rgba(15, 23, 42, 0.8);
+    box-shadow: 0 0 12px rgba(0, 255, 136, 0.15);
+}
+
+/* ==========================================
+   4. INTERACTIVE SWITCHES & LINK FOOTERS
+   ========================================== */
+button {
+    width: 100%;
+    padding: 14px;
+    background: #00ff88;
+    color: #020617;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 4px 15px rgba(0, 255, 136, 0.2);
+    transition: all 0.2s ease;
+}
+
+button:hover {
+    background: #00e676;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 255, 136, 0.35);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+a {
+    display: block;
+    text-align: center;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.9rem;
+    margin-top: 25px;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: #00ff88;
+    text-shadow: 0 0 8px rgba(0, 255, 136, 0.2);
+}
