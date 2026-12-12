@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ user.username }} - Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        /* Interactive Popup Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: #111827;
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 90%; max-width: 500px;
+            display: flex; flex-direction: column; gap: 15px;
+        }
+        .modal-content label { color: #00ff88; font-weight: bold; font-size: 0.9rem; }
+        .modal-content input, .modal-content textarea, .modal-content select {
+            width: 100%; background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px; color: white; border-radius: 8px; outline: none; margin-top: 5px;
+        }
+        .modal-content input:focus { border-color: #00ff88; }
+    </style>
+</head>
+<body>
+
+    <div id="particles"></div>
+
+    <div class="sidebar">
+        <h2>NEXUS UI</h2>
+        <a href="/home">Dashboard</a>
+        <a href="/feed">Feed</a>
+        <a href="/profile/{{ session['username'] }}" class="active">Profile</a>
+        <a href="#">Settings</a>
+    </div>
+
+    <div class="main">
+        <div class="profile-container">
+            
+            <div class="profile-page">
+                
+                {% if user.profile_picture %}
+                    <img src="{{ url_for('static', filename='uploads/' ~ user.profile_picture) }}" class="avatar-large" alt="Profile Picture">
+                {% else %}
+                    <img src="{{ url_for('static', filename='uploads/default.png') }}" class="avatar-large" alt="Profile Picture">
+                {% endif %}
+
+                <h1>@{{ user.username }}</h1>
+                <p class="profile-bio">{{ user.bio or 'No bio written yet.' }}</p>
+
+                <div class="profile-meta-details">
+                    <span>📍 Location: {{ user.location or 'Unknown' }}</span>
+                    <span>🟢 Status: {{ user.status or 'online' }}</span>
+                    <span>💻 Skills: {{ user.skills or 'None listed yet' }}</span>
+                </div>
+
+                <div class="profile-action-wrapper">
+                    <div style="display: flex; gap: 12px; justify-content: center; align-items: center;">
+                        
+                        {# Show Edit button only if logged-in user is viewing their own profile #}
+                        {% if session["username"] == user.username %}
+                            <button class="play-btn" onclick="openEditModal()">Edit Profile</button>
+                        {% else %}
+                            {# Show Follow & Message options for other users #}
+                            <a href="/follow/{{ user.username }}" style="text-decoration: none;">
+                                <button class="play-btn" style="background: {% if is_following %}#ef4444{% else %}#00ff88{% endif %}; color: black;">
+                                    {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                                </button>
+                            </a>
+
+                            <a href="/chat/{{ user.username }}" style="text-decoration: none;">
+                                <button class="play-btn" style="background: #38bdf8; color: black;">
+                                    💬 Message
+                                </button>
+                            </a>
+                        {% endif %}
+
+                        <a href="/notifications" style="text-decoration: none; display: flex; align-items: center;">
+                            🔔 Notifications
+                            {% if unread_notifications %}
+                               <span class="badge" style="margin-left: 5px;">{{ unread_notifications }}</span>
+                            {% endif %}
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <h2>{{ user.projects or 0 }}</h2>
+                    <p>Projects</p>
+                </div>
+                <div class="stat">
+                    <h2>{{ followers }}</h2>
+                    <p>Followers</p>
+                </div>
+                <div class="stat">
+                    <h2>{{ following }}</h2>
+                    <p>Following</p>
+                </div>
+                <div class="stat">
+                    <h2>{{ user.achievements or 0 }}</h2>
+                    <p>Achievements</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: #00ff88; margin-bottom: 5px;">Update Profile</h2>
+            
+            {# FIXED: Submits directly back to the active /profile/<username> POST route #}
+            <form action="{{ url_for('profile.view_profile', username=user.username) }}" method="POST" enctype="multipart/form-data">
+                <div>
+                    <label>Bio</label>
+                    <textarea name="bio" rows="3">{{ user.bio or '' }}</textarea>
+                </div>
+                <div>
+                    <label>Location</label>
+                    <input type="text" name="location" value="{{ user.location or '' }}">
+                </div>
+                <div>
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="online" {% if user.status == 'online' %}selected{% endif %}>Online</option>
+                        <option value="away" {% if user.status == 'away' %}selected{% endif %}>Away</option>
+                        <option value="offline" {% if user.status == 'offline' %}selected{% endif %}>Offline</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Skills</label>
+                    <input type="text" name="skills" value="{{ user.skills or '' }}" placeholder="e.g. Python, Flask, SQLite">
+                </div>
+                <div>
+                    <label>Profile Picture</label>
+                    <input type="file" name="profile_picture" accept="image/*">
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 15px; justify-content: flex-end;">
+                    <button type="button" class="play-btn" style="background: #64748b; color: white;" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="play-btn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openEditModal() { document.getElementById('editModal').style.display = 'flex'; }
+        function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
+        
+        window.onclick = function(event) {
+            let modal = document.getElementById('editModal');
+            if (event.target == modal) { closeEditModal(); }
+        }
+    </script>
+</body>
+</html>

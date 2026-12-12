@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIK Feed</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+    <div id="particles"></div>
+
+    <div class="sidebar">
+        <h2>NEXUS UI</h2>
+        <a href="#">Dashboard</a>
+        <a href="/feed" class="active">Feed</a>
+        <a href="#">Profile</a>
+        <a href="#">Settings</a>
+    </div>
+
+    <div class="main">
+        
+        <div class="topbar-container">
+            <div class="profile-card">
+                <div>
+                    <h2>Developer Feed</h2>
+                    <p class="subtext">Welcome back, @{{ username }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="widget post-creator-widget">
+            <div class="widget-header-toggle" onclick="togglePostCreator()">
+                <h2>Share an Update</h2>
+                <span id="toggle-chevron">▼</span>
+            </div>
+            
+            <div id="collapsible-form-wrapper" class="form-wrapper open">
+                <form action="{{ url_for('posts.create_post') }}" method="POST" enctype="multipart/form-data">
+                    <textarea 
+                        name="content" 
+                        rows="4" 
+                        placeholder="Share some code or thoughts with the community..." 
+                        required></textarea>
+                    
+                    <div class="form-actions">
+                        <label class="file-upload-btn">
+                            <input type="file" name="image" accept="image/*">
+                            📷 Attach Image
+                        </label>
+                        <button type="submit" class="play-btn">🚀 Publish Post</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="feed-container">
+            {% for post in posts %}
+            <div class="widget feed-card">
+                <div class="feed-card-header">
+                    <span class="feed-username">@{{ post.username }}</span>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="feed-timestamp">{{ post.created_at }}</span>
+                        {% if post.username == username %}
+                        <div class="post-owner-actions">
+                            <a href="{{ url_for('posts.edit_post', post_id=post.id) }}" class="edit-link">✏️</a>
+                            <a href="{{ url_for('posts.delete_post', post_id=post.id) }}" class="delete-link" onclick="return confirm('Delete this post?')">🗑</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="feed-card-body">
+                    <p>{{ post.content }}</p>
+                    
+                    {% if post.image %}
+                    <img src="{{ url_for('static', filename='uploads/' + post.image) }}" class="post-image" alt="Uploaded asset">
+                    {% endif %}
+                </div>
+
+                <div class="post-actions">
+                    <a href="{{ url_for('posts.like_post', post_id=post.id) }}" class="like-btn">❤️ Like</a>
+                    <span class="likes-count">{{ post.likes_count }} Likes</span>
+                </div>
+
+                <div class="comments-section">
+                    <div class="comments-list">
+                        {% if comments[post.id] %}
+                            {% for c in comments[post.id] %}
+                            <div class="comment-item">
+                                <span class="comment-user">@{{ c.username }}:</span>
+                                <span class="comment-text">{{ c.comment }}</span>
+
+                                {% if c.username == session["username"] or post.username == session["username"] %}
+                                <form action="{{ url_for('posts.delete_comment', comment_id=c.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="delete-comment-btn">🗑</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <form action="{{ url_for('posts.comment_post', post_id=post.id) }}" method="POST" class="comment-form">
+                        <input type="text" name="comment" placeholder="Write a response..." required autocomplete="off">
+                        <button type="submit" class="comment-submit-btn">Reply</button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="widget text-center">
+                <p class="subtext">No posts available yet. Be the first to publish!</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+    
+    <script>
+    function togglePostCreator() {
+        const wrapper = document.getElementById('collapsible-form-wrapper');
+        const chevron = document.getElementById('toggle-chevron');
+        
+        if (wrapper.classList.contains('open')) {
+            wrapper.style.maxHeight = '0px';
+            wrapper.style.opacity = '0';
+            wrapper.classList.remove('open');
+            chevron.style.transform = 'rotate(-90deg)';
+        } else {
+            wrapper.style.maxHeight = wrapper.scrollHeight + 'px';
+            wrapper.style.opacity = '1';
+            wrapper.classList.add('open');
+            chevron.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const wrapper = document.getElementById('collapsible-form-wrapper');
+        if (wrapper) {
+            wrapper.style.maxHeight = wrapper.scrollHeight + 'px';
+        }
+    });
+    </script>
+</body>
+</html>

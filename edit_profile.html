@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body style="display: flex; justify-content: center; align-items: center; overflow-y: auto; padding: 40px 0;">
+
+    <div id="particles"></div>
+
+    <div class="widget" style="width: 100%; max-width: 500px; margin: auto;">
+        <h1 style="color: #00ff88; text-align: center; margin-bottom: 25px;">Edit Profile</h1>
+
+        <form action="/edit-profile" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 20px;">
+
+            <div>
+                <label style="color: #94a3b8; display: block; margin-bottom: 8px; font-weight: bold;">Bio</label>
+                <input 
+                    type="text" 
+                    name="bio" 
+                    value="{{ user.bio if user.bio else '' }}" 
+                    style="width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 8px; color: white;">
+            </div>
+
+            <div>
+                <label style="color: #94a3b8; display: block; margin-bottom: 8px; font-weight: bold;">Location</label>
+                <input 
+                    type="text" 
+                    name="location" 
+                    value="{{ user.location if user.location else '' }}"
+                    style="width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 8px; color: white;">
+            </div>
+
+            <div>
+                <label style="color: #94a3b8; display: block; margin-bottom: 8px; font-weight: bold;">Profile Picture</label>
+                <input 
+                    type="file" 
+                    name="profile_pic"
+                    accept="image/*"
+                    style="color: #94a3b8;">
+            </div>
+
+            <div>
+                <label style="color: #94a3b8; display: block; margin-bottom: 8px; font-weight: bold;">Skills</label>
+                <input 
+                    type="text" 
+                    name="skills"
+                    value="{{ user.skills if user.skills else '' }}"
+                    placeholder="Python, Flask, HTML"
+                    style="width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 8px; color: white;">
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-top: 10px;">
+                <button type="submit" class="play-btn" style="flex: 1; padding: 14px;">Save Changes</button>
+                <a href="/profile" style="flex: 1; text-align: center; text-decoration: none; background: rgba(255,255,255,0.05); color: white; padding: 14px; border-radius: 10px; font-weight: bold;">Cancel</a>
+            </div>
+
+        </form>
+    </div>
+
+</body>
+</html>
