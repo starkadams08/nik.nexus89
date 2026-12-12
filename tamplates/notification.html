@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>Notifications</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static',
+filename='css/dashboard.css') }}">
+
+</head>
+
+<body>
+
+<div id="particals"></div>
+
+<h1>Notifications</h1>
+
+{% if notifications %}
+
+{% for note in notifications %}
+
+<div class="card">
+
+<h3>{{ note.sender }}</h3>
+
+<p>{{ note.message }}</p>
+
+<small>{{ note.created_at }}</small>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+
+<p>No notifications yet.</p>
+
+{% endif %}
+
+</body>
+
+</html>
