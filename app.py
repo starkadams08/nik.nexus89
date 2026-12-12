@@ -1,3 +1,4 @@
+from pathlib import Path
 from flask import Flask, render_template
 from config import SECRET_KEY, UPLOAD_FOLDER
 from database import init_db
@@ -10,7 +11,17 @@ from routes.posts import posts
 from routes.messages import chat
 from routes.notifications import notifications
 
-app = Flask(__name__)
+BASE_DIR = Path(__file__).resolve().parent
+
+app = Flask(
+    __name__,
+template_folder=str(BASE_DIR / 'templates'),
+static_folder=str(BASE_DIR / 'static'))
+
+print("PROJECT DIRECTORY:", BASE_DIR)
+print("TEMPLATES DIRECTORY:", BASE_DIR / "templates")
+print("INDEX EXISTS:", (BASE_DIR / "templates" / "index.html").exists())
+
 app.secret_key = SECRET_KEY
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
